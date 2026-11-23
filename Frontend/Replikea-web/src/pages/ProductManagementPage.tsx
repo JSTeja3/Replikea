@@ -1,6 +1,7 @@
 import { useState } from "react";
 import ProductToolbar from "../components/product-workspace/ProductToolbar";
 import RecordList from "../components/product-workspace/RecordList";
+import ProductForm from "../components/product-workspace/ProductForm";
 import type { Product } from "../types/Product";
 
 const sampleProducts: Product[] = [
@@ -66,15 +67,28 @@ function ProductManagementPage() {
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(
     sampleProducts[0],
   );
-
+  const [isCreatingProduct, setIsCreatingProduct] = useState(false);
   const [selectedProductIds, setSelectedProductIds] = useState<number[]>([]);
+  const [products, setProducts] = useState<Product[]>(sampleProducts);
 
   function handleToggleProductSelection(productId: number) {
-    setSelectedProductIds(previous =>
-        previous.includes(productId)
-            ? previous.filter(id => id !== productId)
-            : [...previous, productId]
+    setSelectedProductIds((previous) =>
+      previous.includes(productId)
+        ? previous.filter((id) => id !== productId)
+        : [...previous, productId],
     );
+  }
+
+  function handleSaveProduct(productData: Omit<Product, "id">) {
+    const newProduct: Product = {
+      id: Math.max(0, ...products.map((product) => product.id)) + 1,
+      ...productData,
+    };
+
+    setProducts((previous) => [...previous, newProduct]);
+
+    setSelectedProduct(newProduct);
+    setIsCreatingProduct(false);
   }
 
   return (
@@ -83,24 +97,34 @@ function ProductManagementPage() {
         <h1>Product Management</h1>
         <p>Manage and maintain your product information.</p>
       </div>
-      <ProductToolbar />
+      <ProductToolbar onCreateClick={() => setIsCreatingProduct(true)} />
       <div className="product-workspace">
         <section className="product-list-panel">
           <div className="panel-heading">
             <h2>Products</h2>
-            <span>{sampleProducts.length} products</span>
+            <span>{products.length} products</span>
           </div>
-          <RecordList
-            products={sampleProducts}
-            selectedProductId={selectedProduct?.id ?? null}
-            selectedProductIds={selectedProductIds}
-            onSelectProduct={setSelectedProduct}
-            onToggleProductSelection={handleToggleProductSelection}
-          />
+          {!isCreatingProduct ? (
+            <RecordList
+              products={products}
+              selectedProductId={selectedProduct?.id ?? null}
+              selectedProductIds={selectedProductIds}
+              onSelectProduct={setSelectedProduct}
+              onToggleProductSelection={handleToggleProductSelection}
+            />
+          ) : (
+            <div className="record-list-empty">No products to display</div>
+          )}
         </section>
 
         <section className="product-editor-panel">
-          {/* Create or edit panel will go here */}
+          {isCreatingProduct && (
+            <ProductForm
+              mode="create"
+              onCancel={() => setIsCreatingProduct(false)}
+              onSave={handleSaveProduct}
+            />
+          )}
         </section>
       </div>
     </div>
