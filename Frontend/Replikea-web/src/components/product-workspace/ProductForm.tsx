@@ -1,35 +1,99 @@
 import { useState } from "react";
-import type { Product } from "../../types/Product";
 
 type ProductFormMode = "create" | "edit";
 
+export interface CreateProductData {
+  name: string;
+  category: string;
+  quantity: number;
+  dimensions: {
+    length: number;
+    breadth: number;
+    height: number;
+    unit: "mm";
+  };
+}
 interface ProductFormProps {
   mode: ProductFormMode;
   onCancel: () => void;
-  onSave: (product: Omit<Product, "id">) => void;
+  onSave: (product: CreateProductData) => void;
 }
 
 function ProductForm({ mode, onCancel, onSave }: ProductFormProps) {
-  const [productNumber, setProductNumber] = useState("");
   const [name, setName] = useState("");
   const [category, setCategory] = useState("");
-  const [status, setStatus] = useState("");
+
+  const [quantity, setQuantity] = useState("");
+  const [length, setLength] = useState("");
+  const [breadth, setBreadth] = useState("");
+  const [height, setHeight] = useState("");
+
+  const [errors, setErrors] = useState<Record<string, string>>({});
+
+  function validateForm(): boolean {
+    const newErrors: Record<string, string> = {};
+
+    if (!name.trim()) {
+      newErrors.name = "Product name is required.";
+    }
+
+    if (!category) {
+      newErrors.category = "Please select a category.";
+    }
+
+    const quantityValue = Number(quantity);
+
+    if (
+      !quantity.trim() ||
+      !Number.isInteger(quantityValue) ||
+      quantityValue <= 0
+    ) {
+      newErrors.quantity = "Enter a valid positive whole number.";
+    }
+
+    const dimensions = [
+      { key: "length", value: length, label: "Length" },
+      { key: "breadth", value: breadth, label: "Breadth" },
+      { key: "height", value: height, label: "Height" },
+    ];
+
+    dimensions.forEach(({ key, value, label }) => {
+      const numberValue = Number(value);
+
+      if (!value.trim() || !Number.isFinite(numberValue) || numberValue <= 0) {
+        newErrors[key] = `${label} must be greater than zero.`;
+      }
+    });
+
+    setErrors(newErrors);
+
+    return Object.keys(newErrors).length === 0;
+  }
 
   function handleSave() {
-    const newProduct = {
-      productNumber: productNumber.trim(),
-      name: name.trim(),
-      category,
-      status: status as Product["status"],
-      updatedAt: "Today",
+    if (!validateForm()) {
+      return;
+    }
+
+    const productData: CreateProductData = {
+        name: name.trim(),
+        category,
+        quantity: Number(quantity),
+        dimensions: {
+            length: Number(length),
+            breadth: Number(breadth),
+            height: Number(height),
+            unit: "mm"
+        }
     };
 
-    onSave(newProduct);
+    onSave(productData);
   }
 
   return (
-    <form className="product-form"
-        onSubmit={(e) => {
+    <form
+      className="product-form"
+      onSubmit={(e) => {
         e.preventDefault();
         handleSave();
       }}
@@ -46,57 +110,139 @@ function ProductForm({ mode, onCancel, onSave }: ProductFormProps) {
       </div>
 
       <div className="product-form-body">
-        <div className="form-field">
-          <label htmlFor="productNumber">Product Number</label>
-          <input
-            required
-            id="productNumber"
-            type="text"
-            value={productNumber}
-            onChange={(e) => setProductNumber(e.target.value)}
-            placeholder="e.g. BED-004"
-          />
-        </div>
+        {/* Basic Information */}
+        <section className="product-form-section">
+          <h3>Basic Information</h3>
 
-        <div className="form-field">
-          <label htmlFor="productName">Product Name</label>
-          <input
-            required
-            id="productName"
-            type="text"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="Enter product name"
-          />
-        </div>
+          <div className="product-basic-fields">
+            <div className="form-field">
+              <label htmlFor="productName">
+                Product Name <span className="required-mark">*</span>
+              </label>
+              <input
+                id="productName"
+                type="text"
+                value={name}
+                onChange={(e) => {
+                  setName(e.target.value);
+                  setErrors((previous) => ({
+                    ...previous,
+                    name: "",
+                  }));
+                }}
+                placeholder="Enter product name"
+                aria-invalid={Boolean(errors.name)}
+              />
+              {errors.name && (
+                <span className="field-error">{errors.name}</span>
+              )}
+            </div>
 
-        <div className="form-field">
-          <label htmlFor="category">Category</label>
-          <select
-            required
-            id="category"
-            value={category}
-            onChange={(e) => setCategory(e.target.value)}
-          >
-            <option value="">Select category</option>
-            <option value="Beds">Beds</option>
-          </select>
-        </div>
+            <div className="form-field">
+              <label htmlFor="category">
+                Category <span className="required-mark">*</span>
+              </label>
+              <select
+                id="category"
+                value={category}
+                onChange={(e) => {
+                  setCategory(e.target.value);
+                  setErrors((previous) => ({
+                    ...previous,
+                    category: "",
+                  }));
+                }}
+                aria-invalid={Boolean(errors.category)}
+              >
+                <option value="">Select category</option>
+                <option value="Beds">Beds</option>
+              </select>
+              {errors.category && (
+                <span className="field-error">{errors.category}</span>
+              )}
+            </div>
+          </div>
+        </section>
 
-        <div className="form-field">
-          <label htmlFor="status">Status</label>
-          <select
-            required
-            id="status"
-            value={status}
-            onChange={(e) => setStatus(e.target.value)}
-          >
-            <option value="">Select State</option>
-            <option value="Draft">Draft</option>
-            <option value="Active">Active</option>
-            <option value="Inactive">Inactive</option>
-          </select>
-        </div>
+        {/* Inventory and Dimensions */}
+        <section className="product-form-section">
+          <h3>Inventory and Packaging</h3>
+
+          <div className="product-measurement-fields">
+            <div className="form-field">
+              <label htmlFor="quantity">
+                Quantity <span className="required-mark">*</span>
+              </label>
+              <input
+                id="quantity"
+                type="number"
+                min="1"
+                step="1"
+                value={quantity}
+                onChange={(e) => {
+                  setQuantity(e.target.value);
+                  setErrors((previous) => ({
+                    ...previous,
+                    quantity: "",
+                  }));
+                }}
+                placeholder="Enter quantity"
+                aria-invalid={Boolean(errors.quantity)}
+              />
+              {errors.quantity && (
+                <span className="field-error">{errors.quantity}</span>
+              )}
+            </div>
+
+            {[
+              {
+                id: "length",
+                label: "Length",
+                value: length,
+                setter: setLength,
+              },
+              {
+                id: "breadth",
+                label: "Breadth",
+                value: breadth,
+                setter: setBreadth,
+              },
+              {
+                id: "height",
+                label: "Height",
+                value: height,
+                setter: setHeight,
+              },
+            ].map((dimension) => (
+              <div className="form-field" key={dimension.id}>
+                <label htmlFor={dimension.id}>
+                  {dimension.label} (mm){" "}
+                  <span className="required-mark">*</span>
+                </label>
+                <input
+                  id={dimension.id}
+                  type="number"
+                  min="0.01"
+                  step="any"
+                  value={dimension.value}
+                  onChange={(e) => {
+                    dimension.setter(e.target.value);
+                    setErrors((previous) => ({
+                      ...previous,
+                      [dimension.id]: "",
+                    }));
+                  }}
+                  placeholder="Enter mm"
+                  aria-invalid={Boolean(errors[dimension.id])}
+                />
+                {errors[dimension.id] && (
+                  <span className="field-error">{errors[dimension.id]}</span>
+                )}
+              </div>
+            ))}
+          </div>
+
+        </section>
       </div>
 
       <div className="product-form-footer">

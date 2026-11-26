@@ -4,9 +4,11 @@ import { useAuth } from "../../context/useAuth";
 interface HeaderProps {
   isCollapsed: boolean;
   onMenuClick: () => void;
+  title: string;
+  description: string;
 }
 
-function Header({ isCollapsed, onMenuClick }: HeaderProps) {
+function Header({ isCollapsed, onMenuClick, title, description }: HeaderProps) {
   const {user, logout} = useAuth();
 
 
@@ -20,13 +22,21 @@ function Header({ isCollapsed, onMenuClick }: HeaderProps) {
         type="button"
         className="menu_button"
         onClick={onMenuClick}
-        aria-label={isCollapsed? "Expand sidebar":"Collapse sidebar"}
-        title={isCollapsed? "Expand sidebar":"Collapse sidebar"}
+        aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+        title={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
       >
-        {isCollapsed? <PanelLeftOpen size={21} /> : <PanelLeftClose size={21} />
-    }
-
+        {isCollapsed ? (
+          <PanelLeftOpen size={21} />
+        ) : (
+          <PanelLeftClose size={21} />
+        )}
       </button>
+
+      <div className="header-page-info">
+        <h1>{title}</h1>
+        {description && <p>{description}</p>}
+      </div>
+
       <div className="header-actions">
         <div className="header-user">
           <div className="user-avatar">

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import ProductToolbar from "../components/product-workspace/ProductToolbar";
 import RecordList from "../components/product-workspace/RecordList";
-import ProductForm from "../components/product-workspace/ProductForm";
+import ProductForm, {type CreateProductData} from "../components/product-workspace/ProductForm";
 import type { Product } from "../types/Product";
 
 const sampleProducts: Product[] = [
@@ -79,10 +79,13 @@ function ProductManagementPage() {
     );
   }
 
-  function handleSaveProduct(productData: Omit<Product, "id">) {
+  function handleSaveProduct(productData: CreateProductData) {
     const newProduct: Product = {
-      id: Math.max(0, ...products.map((product) => product.id)) + 1,
-      ...productData,
+        id: Math.max(0, ...products.map(product => product.id)) + 1,
+        productNumber: `TEMP-${Date.now()}`,
+        ...productData,
+        status: "Draft",
+        updatedAt: "Today"
     };
 
     setProducts((previous) => [...previous, newProduct]);
@@ -93,10 +96,6 @@ function ProductManagementPage() {
 
   return (
     <div className="product-management-page">
-      <div className="page-heading">
-        <h1>Product Management</h1>
-        <p>Manage and maintain your product information.</p>
-      </div>
       <ProductToolbar onCreateClick={() => setIsCreatingProduct(true)} />
       <div className="product-workspace">
         <section className="product-list-panel">
