@@ -64,14 +64,24 @@ const sampleProducts: Product[] = [
 ];
 
 function ProductManagementPage() {
-  const [selectedProduct, setSelectedProduct] = useState<Product | null>(
-    sampleProducts[0],
-  );
   const [isCreatingProduct, setIsCreatingProduct] = useState(false);
   const [selectedProductIds, setSelectedProductIds] = useState<number[]>([]);
   const [products, setProducts] = useState<Product[]>(sampleProducts);
 
-  function handleToggleProductSelection(productId: number) {
+  function handleRecordClick(productId: number, ctrlKey: boolean) {
+    if (!ctrlKey) {
+      setSelectedProductIds([productId]);
+      return;
+    }
+
+    setSelectedProductIds((previous) =>
+      previous.includes(productId)
+        ? previous.filter((id) => id !== productId)
+        : [...previous, productId],
+    );
+  }
+
+  function handleCheckboxChange(productId: number) {
     setSelectedProductIds((previous) =>
       previous.includes(productId)
         ? previous.filter((id) => id !== productId)
@@ -89,8 +99,6 @@ function ProductManagementPage() {
     };
 
     setProducts((previous) => [...previous, newProduct]);
-
-    setSelectedProduct(newProduct);
     setIsCreatingProduct(false);
   }
 
@@ -100,16 +108,22 @@ function ProductManagementPage() {
       <div className="product-workspace">
         <section className="product-list-panel">
           <div className="panel-heading">
-            <h2>Products</h2>
-            <span>{products.length} products</span>
+            <div className="panel-heading-info">
+              <h2>Products</h2>
+              <span>{products.length} products</span>
+            </div>
+
+            <span className="selected-count">
+              Selected: {selectedProductIds.length}
+            </span>
           </div>
+
           {!isCreatingProduct ? (
             <RecordList
               products={products}
-              selectedProductId={selectedProduct?.id ?? null}
               selectedProductIds={selectedProductIds}
-              onSelectProduct={setSelectedProduct}
-              onToggleProductSelection={handleToggleProductSelection}
+              onRecordClick={handleRecordClick}
+              onCheckboxChange={handleCheckboxChange}
             />
           ) : (
             <div className="record-list-empty">No products to display</div>

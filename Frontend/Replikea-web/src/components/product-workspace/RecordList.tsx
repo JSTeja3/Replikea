@@ -1,55 +1,54 @@
-import type {Product} from "../../types/Product";
+import type { Product } from "../../types/Product";
 
-interface RecordListProps{
-    products: Product[],
-    selectedProductId: number | null;
-    selectedProductIds: number[];
-    onSelectProduct: (product: Product) => void;
-    onToggleProductSelection : (productId:number) => void;
+interface RecordListProps {
+  products: Product[];
+  selectedProductIds: number[];
+  onRecordClick: (productId: number, ctrlKey: boolean) => void;
+  onCheckboxChange: (productId: number) => void;
 }
 
-function RecordList({products, selectedProductId, selectedProductIds, onSelectProduct, onToggleProductSelection}: RecordListProps){
-    return (
-        <div className="record-list">
-            {products.map(product => {
-                const isSelected = selectedProductId === product.id;
-                const isChecked = selectedProductIds.includes(product.id);
+function RecordList({products, selectedProductIds, onRecordClick, onCheckboxChange}: RecordListProps) {
+  return (
+    <div className="record-list">
+      {products.map((product) => {
+        return (
+          <div
+            key={product.id}
+            className={`record-item ${selectedProductIds.includes(product.id) ? "selected" : ""}`}
+            onClick={(e) => onRecordClick(product.id, e.ctrlKey || e.metaKey)}
+          >
+            <div className="record-item-header">
+              <input
+                type="checkbox"
+                className="record-checkbox"
+                checked={selectedProductIds.includes(product.id)}
+                onChange={() => onCheckboxChange(product.id)}
+                onClick={(e) => e.stopPropagation()}
+                aria-label={`Select ${product.name}`}
+              />
+              <span className="record-product-number">
+                {product.productNumber}
+              </span>
 
-                return (
-                  <div
-                    key={product.id}
-                    className={`record-item ${isSelected ? "selected" : ""}`}
-                  >
-                    <input
-                      type="checkbox"
-                      className="record-checkbox"
-                      checked={isChecked}
-                      onChange={() => onToggleProductSelection(product.id)}
-                      aria-label={`Select ${product.name} for bulk editing`}
-                    />
-                    <button 
-                        type="button"
-                        className="record-content"
-                        onClick={() => onSelectProduct(product)}
-                        aria-current={isSelected ? "true": undefined}
-                    >
-                      <div className="record-item-header">
-                        <h3 title={product.name}>{product.name}</h3>
-                        <span className={`product-status ${product.status.toLowerCase()}`}>
-                          {product.status}
-                        </span>
-                      </div>
-                      <p>{product.productNumber}</p>
-                      <div className="record-item-footer">
-                        <span>{product.category}</span>
-                        <span>Updated {product.updatedAt}</span>
-                      </div>
-                    </button>
-                  </div>
-                ); 
-            })}
-        </div>
-    );
+              <span
+                className={`product-status ${product.status.toLowerCase()}`}
+              >
+                {product.status}
+              </span>
+            </div>
+            <div className="record-content">
+              <h3 title={product.name}>{product.name}</h3>
+            </div>
+
+            <div className="record-item-footer">
+              <span>{product.category}</span>
+              <span>Updated {product.updatedAt}</span>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
 }
 
-export default RecordList
+export default RecordList;

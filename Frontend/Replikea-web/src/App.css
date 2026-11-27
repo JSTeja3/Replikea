@@ -912,9 +912,37 @@
 
 /* RECORD LIST */
 
+/* Panel heading */
+
 .panel-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
     flex-shrink: 0;
+    margin-bottom: 14px;
 }
+
+
+.panel-heading-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.panel-heading-info span {
+    font-size: 12px;
+    color: var(--color-text-muted);
+}
+
+
+.panel-heading .selected-count {
+    align-self: flex-start;
+    color: var(--color-text-secondary);
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
 
 .panel-heading h2 {
     margin: 0;
@@ -922,21 +950,24 @@
     color: var(--color-text-primary);
 }
 
+
 .panel-heading span {
     font-size: 12px;
     color: var(--color-text-muted);
 }
 
+/* Scrollable list */
+
 .record-list {
     display: flex;
     flex-direction: column;
     gap: 10px;
-
     flex: 1;
     min-height: 0;
-    overflow-y: scroll;
+    overflow-y: auto;
     padding: 4px;
 }
+
 
 .record-list::-webkit-scrollbar {
     width: 7px;
@@ -955,16 +986,21 @@
     background: var(--color-text-muted);
 }
 
+/* Individual record */
+
 .record-item {
     width: 100%;
-    display: flex;
-    align-items: center;
-    gap: 10px;
+    box-sizing: border-box;
 
-    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    flex: 0 0 auto;
+    padding: 14px;
+
     border: 1px solid var(--color-border);
     border-radius: 10px;
-
     background: var(--color-surface);
 
     cursor: pointer;
@@ -972,7 +1008,6 @@
     transition:
         background-color 0.2s ease,
         border-color 0.2s ease;
-
 }
 
 /* Hover state */
@@ -986,56 +1021,43 @@
     border-color: var(--color-selection-border);
 }
 
-/* Keyboard focus */
-.record-content:focus {
-    outline: none;
-}
+/* First row: checkbox, product number, status */
 
-
-.record-content:focus-visible,
-.record-checkbox:focus-visible {
-    outline: 2px solid var(--color-primary);
-    outline-offset: 2px;
-    border-radius: 4px;
+.record-item-header {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px;
 }
 
 .record-checkbox {
-    width: 16px;
-    height: 16px;
+    width: 17px;
+    height: 17px;
     flex-shrink: 0;
     accent-color: var(--color-primary);
     cursor: pointer;
 }
 
+.record-product-number {
+    min-width: 0;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--color-text-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Second row: product name */
+
 .record-content {
-    flex: 1;
+    width: 100%;
     min-width: 0;
-
-    display: flex;
-    flex-direction: column;
-
-    padding: 6px 4px;
-    border: none;
-    background: transparent;
-
-    text-align: left;
-    font-family: var(--font-body);
-    cursor: pointer;
 }
 
-.record-item-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-}
-
-.record-item-header h3 {
-    flex: 1;
-    min-width: 0;
+.record-content h3 {
     margin: 0;
-
-    font-size: 14px;
+    font-size: 15px;
     font-weight: 600;
     color: var(--color-text-primary);
 
@@ -1044,19 +1066,34 @@
     text-overflow: ellipsis;
 }
 
-.record-content > p { /* direct descendant */
-    margin: 7px 0;
-    font-size: 12px;
-    color: var(--color-text-secondary);
+/* Keyboard focus */
+.record-content:focus {
+    outline: none;
 }
+
+/* Third row: category and updated date */
 
 .record-item-footer {
     display: flex;
     justify-content: space-between;
+    align-items: center;
     gap: 8px;
-    font-size: 10px;
+
+    font-size: 11px;
     color: var(--color-text-muted);
 }
+
+.record-item-footer span {
+    min-width: 0;
+}
+
+.record-item-footer span:last-child {
+    text-align: right;
+    white-space: nowrap;
+}
+
+
+/* Status badges */
 
 .product-status {
     padding: 4px 8px;
@@ -1066,10 +1103,10 @@
     white-space: nowrap;
 }
 
+
 .product-status.active {
     color: var(--color-success);
     background: var(--color-status-active-bg);
-
 }
 
 .product-status.draft {
