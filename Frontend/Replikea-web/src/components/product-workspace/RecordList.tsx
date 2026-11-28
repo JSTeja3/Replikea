@@ -1,13 +1,46 @@
 import type { Product } from "../../types/Product";
+import { PackagePlus, SearchX, Package } from "lucide-react";
 
 interface RecordListProps {
   products: Product[];
   selectedProductIds: number[];
   onRecordClick: (productId: number, ctrlKey: boolean) => void;
   onCheckboxChange: (productId: number) => void;
+  emptyState: "creating" | "search" | "empty";
 }
 
-function RecordList({products, selectedProductIds, onRecordClick, onCheckboxChange}: RecordListProps) {
+function RecordList({ products, selectedProductIds, onRecordClick, onCheckboxChange, emptyState,}: RecordListProps) {
+  if (products.length === 0) {
+    return (
+      <div className="record-list">
+        <div className="record-empty-state">
+          {emptyState === "creating" && (
+            <>
+              <PackagePlus className="record-empty-icon" />
+              <h3>Creating a new product</h3>
+              <p>Your product list is hidden while you create a new product.</p>
+            </>
+          )}
+
+          {emptyState === "search" && (
+            <>
+              <SearchX className="record-empty-icon" />
+              <h3>No products found</h3>
+              <p>Try a different search term or adjust your filters.</p>
+            </>
+          )}
+
+          {emptyState === "empty" && (
+            <>
+              <Package className="record-empty-icon" />
+              <h3>No products yet</h3>
+              <p>Create your first product to get started.</p>
+            </>
+          )}
+        </div>
+      </div>
+    );
+  }
   return (
     <div className="record-list">
       {products.map((product) => {

@@ -3,6 +3,7 @@ import ProductToolbar from "../components/product-workspace/ProductToolbar";
 import RecordList from "../components/product-workspace/RecordList";
 import ProductForm, {type CreateProductData} from "../components/product-workspace/ProductForm";
 import type { Product } from "../types/Product";
+import { PackageOpen } from "lucide-react";
 
 const sampleProducts: Product[] = [
   {
@@ -118,25 +119,33 @@ function ProductManagementPage() {
             </span>
           </div>
 
-          {!isCreatingProduct ? (
-            <RecordList
-              products={products}
-              selectedProductIds={selectedProductIds}
-              onRecordClick={handleRecordClick}
-              onCheckboxChange={handleCheckboxChange}
-            />
-          ) : (
-            <div className="record-list-empty">No products to display</div>
-          )}
+          <RecordList
+            products={isCreatingProduct ? [] : products}
+            selectedProductIds={selectedProductIds}
+            onRecordClick={handleRecordClick}
+            onCheckboxChange={handleCheckboxChange}
+            emptyState={isCreatingProduct ? "creating" : "empty"}
+          />
         </section>
 
         <section className="product-editor-panel">
-          {isCreatingProduct && (
+          {isCreatingProduct ? (
             <ProductForm
               mode="create"
               onCancel={() => setIsCreatingProduct(false)}
               onSave={handleSaveProduct}
             />
+          ) : (
+            <div className="editor-empty-state">
+              <PackageOpen className="editor-empty-icon" />
+
+              <h3>No Product Selected</h3>
+
+              <p>
+                Select a product or multiple products from the list and click{" "}
+                <strong>Edit</strong> to view or modify product details.
+              </p>
+            </div>
           )}
         </section>
       </div>

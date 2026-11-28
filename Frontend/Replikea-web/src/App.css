@@ -1119,6 +1119,45 @@
     background: var(--color-status-inactive-bg);
 }
 
+/* Empty record list state */
+
+.record-empty-state {
+    flex: 1;
+    min-height: 180px;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+
+    padding: 24px;
+    text-align: center;
+}
+
+.record-empty-state h3 {
+    margin: 0 0 8px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--color-text-primary);
+}
+
+.record-empty-state p {
+    max-width: 240px;
+    margin: 0;
+
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--color-text-secondary);
+}
+
+.record-empty-icon {
+    width: 38px;
+    height: 38px;
+    stroke-width: 1.5;
+    color: var(--color-primary);
+    margin-bottom: 8px;
+}
+
 
 /* PRODUCT FORM */
 .product-form {
@@ -1299,4 +1338,43 @@
 
 .save-button:hover {
     background: var(--color-primary-hover);
+}
+
+/* Editor empty state */
+
+.editor-empty-state {
+    height: 100%;
+    min-height: 250px;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+
+    padding: 24px;
+    text-align: center;
+}
+
+.editor-empty-icon {
+    width: 42px;
+    height: 42px;
+    stroke-width: 1.5;
+    color: var(--color-primary);
+    margin-bottom: 12px;
+}
+
+.editor-empty-state h3 {
+    margin: 0 0 8px;
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--color-text-primary);
+}
+
+.editor-empty-state p {
+    max-width: 380px;
+    margin: 0;
+
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--color-text-secondary);
 }
