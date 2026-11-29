@@ -1,10 +1,12 @@
-import { Search, FunnelX, Plus } from "lucide-react";
+import { Search, FunnelX, Plus, Pencil } from "lucide-react";
 
 interface ProductToolbarProps {
   onCreateClick: () => void;
+  onEditClick: () => void;
+  selectedCount: number;
 }
 
-function PageToolbar({ onCreateClick }: ProductToolbarProps) {
+function PageToolbar({ onCreateClick, onEditClick, selectedCount }: ProductToolbarProps) {
   return (
     <div className="product-toolbar">
       <div className="product-search-section">
@@ -36,6 +38,11 @@ function PageToolbar({ onCreateClick }: ProductToolbarProps) {
         </div>
       </div>
       <div className="product-actions-section">
+        <button type="button" className="edit-button" onClick={onEditClick} disabled={selectedCount === 0}>
+          <Pencil size={16} />
+          Edit
+        </button>
+
         <button type="button" className="create-button" onClick={onCreateClick}>
           <Plus size={16} />
           Create

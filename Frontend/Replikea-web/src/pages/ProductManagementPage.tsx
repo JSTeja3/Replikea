@@ -68,26 +68,44 @@ function ProductManagementPage() {
   const [isCreatingProduct, setIsCreatingProduct] = useState(false);
   const [selectedProductIds, setSelectedProductIds] = useState<number[]>([]);
   const [products, setProducts] = useState<Product[]>(sampleProducts);
+  const [editMode, setEditMode] = useState<"single"|"bulk"|null>(null);
+
+  function updateSelection(newSelection: number[]) {
+    const selectionChanged =
+      selectedProductIds.length !== newSelection.length ||
+      !selectedProductIds.every((id) => newSelection.includes(id));
+
+    if (selectionChanged) {
+      setSelectedProductIds(newSelection);
+      setEditMode(null);
+    }
+  }
+
+  function handleEditClick() {
+    if (selectedProductIds.length === 1) {
+      setEditMode("single");
+    } else if (selectedProductIds.length > 1) {
+      setEditMode("bulk");
+    }
+  }
 
   function handleRecordClick(productId: number, ctrlKey: boolean) {
     if (!ctrlKey) {
-      setSelectedProductIds([productId]);
+      updateSelection([productId]);
       return;
     }
 
-    setSelectedProductIds((previous) =>
-      previous.includes(productId)
-        ? previous.filter((id) => id !== productId)
-        : [...previous, productId],
-    );
+    const newSelection = selectedProductIds.includes(productId) ? 
+                      selectedProductIds.filter((id) => id!=productId) : [...selectedProductIds, productId];
+
+    updateSelection(newSelection);
   }
 
   function handleCheckboxChange(productId: number) {
-    setSelectedProductIds((previous) =>
-      previous.includes(productId)
-        ? previous.filter((id) => id !== productId)
-        : [...previous, productId],
-    );
+    const newSelection = selectedProductIds.includes(productId) ? 
+                      selectedProductIds.filter((id) => id!=productId) : [...selectedProductIds, productId];
+
+    updateSelection(newSelection);
   }
 
   function handleSaveProduct(productData: CreateProductData) {
@@ -105,7 +123,14 @@ function ProductManagementPage() {
 
   return (
     <div className="product-management-page">
-      <ProductToolbar onCreateClick={() => setIsCreatingProduct(true)} />
+      <ProductToolbar
+        onCreateClick={() => {
+          setIsCreatingProduct(true);
+          setEditMode(null);
+        }}
+        onEditClick={handleEditClick}
+        selectedCount={selectedProductIds.length}
+      />
       <div className="product-workspace">
         <section className="product-list-panel">
           <div className="panel-heading">
@@ -135,15 +160,33 @@ function ProductManagementPage() {
               onCancel={() => setIsCreatingProduct(false)}
               onSave={handleSaveProduct}
             />
+          ) : editMode === "single" ? (
+            <div>Single Product Edit — Coming next</div>
+          ) : editMode === "bulk" ? (
+            <div>Bulk Product Edit — Coming next</div>
           ) : (
             <div className="editor-empty-state">
               <PackageOpen className="editor-empty-icon" />
 
-              <h3>No Product Selected</h3>
+              <h3>
+                {selectedProductIds.length > 0
+                  ? "Product(s) Selected"
+                  : "No Product Selected"}
+              </h3>
 
               <p>
-                Select a product or multiple products from the list and click{" "}
-                <strong>Edit</strong> to view or modify product details.
+                {selectedProductIds.length > 0 ? (
+                  <>
+                    Click <strong>Edit</strong> to view or modify the selected
+                    product(s).
+                  </>
+                ) : (
+                  <>
+                    Select a product or multiple products from the list and
+                    click <strong>Edit</strong> to view or modify product
+                    details.
+                  </>
+                )}
               </p>
             </div>
           )}
