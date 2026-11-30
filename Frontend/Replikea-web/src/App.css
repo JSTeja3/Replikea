@@ -1240,6 +1240,36 @@
 }
 
 
+/* Read-only product information */
+
+.product-readonly-info {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 20px;
+    background: var(--color-primary-light);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.readonly-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.readonly-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--color-text-secondary);
+}
+
+.readonly-value {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--color-text-primary);
+}
+
+
 /* Form body */
 .product-form-body {
     display: flex;

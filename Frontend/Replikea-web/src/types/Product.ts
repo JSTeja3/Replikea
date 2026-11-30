@@ -3,6 +3,13 @@ export interface Product{
     productNumber: string;
     name: string;
     category: string;
+    quantity: number;
+    dimensions: {
+        length: number;
+        breadth: number;
+        height: number;
+        unit: "mm";
+    }
     status: "Active" | "Draft" | "Inactive";
     updatedAt: string;
 }

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import type { Product } from "../../types/Product";
 
 type ProductFormMode = "create" | "edit";
 
@@ -15,20 +16,35 @@ export interface CreateProductData {
 }
 interface ProductFormProps {
   mode: ProductFormMode;
+  selectedProduct?: Product;
   onCancel: () => void;
   onSave: (product: CreateProductData) => void;
 }
 
-function ProductForm({ mode, onCancel, onSave }: ProductFormProps) {
-  const [name, setName] = useState("");
-  const [category, setCategory] = useState("");
+function ProductForm({ mode, selectedProduct, onCancel, onSave }: ProductFormProps) {
+  const [name, setName] = useState(selectedProduct?.name ?? "");
+  const [category, setCategory] = useState(selectedProduct?.category ?? "");
 
-  const [quantity, setQuantity] = useState("");
-  const [length, setLength] = useState("");
-  const [breadth, setBreadth] = useState("");
-  const [height, setHeight] = useState("");
+  const [quantity, setQuantity] = useState(
+    selectedProduct ? String(selectedProduct.quantity) : "",
+  );
+
+  const [length, setLength] = useState(
+    selectedProduct ? String(selectedProduct.dimensions.length) : "",
+  );
+
+  const [breadth, setBreadth] = useState(
+    selectedProduct ? String(selectedProduct.dimensions.breadth) : "",
+  );
+
+  const [height, setHeight] = useState(
+    selectedProduct ? String(selectedProduct.dimensions.height) : "",
+  );
 
   const [errors, setErrors] = useState<Record<string, string>>({});
+
+
+
 
   function validateForm(): boolean {
     const newErrors: Record<string, string> = {};
@@ -100,7 +116,7 @@ function ProductForm({ mode, onCancel, onSave }: ProductFormProps) {
     >
       <div className="product-form-header">
         <div>
-          <h2>{mode === "create" ? "Create New Product" : "Edit Product"}</h2>
+          <h2>{mode === "create" ? "Create New Product" : "Edit Product(s)"}</h2>
           <p>
             {mode === "create"
               ? "Enter the details to create a new product."
@@ -108,7 +124,25 @@ function ProductForm({ mode, onCancel, onSave }: ProductFormProps) {
           </p>
         </div>
       </div>
+      {mode === "edit" && selectedProduct && (
+        <div className="product-readonly-info">
+          <div className="readonly-field">
+            <span className="readonly-label">Product Number</span>
+            <span className="readonly-value">
+              {selectedProduct.productNumber}
+            </span>
+          </div>
 
+          <div className="readonly-field">
+            <span className="readonly-label">Status</span>
+            <span
+              className={`product-status ${selectedProduct.status.toLowerCase()}`}
+            >
+              {selectedProduct.status}
+            </span>
+          </div>
+        </div>
+      )}
       <div className="product-form-body">
         {/* Basic Information */}
         <section className="product-form-section">
@@ -241,7 +275,6 @@ function ProductForm({ mode, onCancel, onSave }: ProductFormProps) {
               </div>
             ))}
           </div>
-
         </section>
       </div>
 
@@ -251,7 +284,7 @@ function ProductForm({ mode, onCancel, onSave }: ProductFormProps) {
         </button>
 
         <button type="submit" className="save-button">
-          Save Product
+          {mode === "edit" ? "Save Changes" : "Save Product"}
         </button>
       </div>
     </form>

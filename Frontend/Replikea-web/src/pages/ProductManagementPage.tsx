@@ -11,6 +11,13 @@ const sampleProducts: Product[] = [
     productNumber: "BED-001",
     name: "King Size Bed",
     category: "Beds",
+    quantity: 10,
+    dimensions: {
+      length: 2000,
+      breadth: 1800,
+      height: 1200,
+      unit: "mm",
+    },
     status: "Active",
     updatedAt: "Today",
   },
@@ -19,6 +26,13 @@ const sampleProducts: Product[] = [
     productNumber: "BED-002",
     name: "Queen Size Bed",
     category: "Beds",
+    quantity: 20,
+    dimensions: {
+      length: 1800,
+      breadth: 1600,
+      height: 1200,
+      unit: "mm",
+    },
     status: "Inactive",
     updatedAt: "Yesterday",
   },
@@ -27,40 +41,75 @@ const sampleProducts: Product[] = [
     productNumber: "BED-003",
     name: "Single Wooden Bed",
     category: "Beds",
+    quantity: 50,
+    dimensions: {
+      length: 1500,
+      breadth: 1300,
+      height: 1000,
+      unit: "mm",
+    },
     status: "Draft",
     updatedAt: "18 Nov 2026",
   },
   {
     id: 4,
-    productNumber: "BED-003",
+    productNumber: "BED-004",
     name: "Single Wooden Bed",
     category: "Beds",
+    quantity: 10,
+    dimensions: {
+      length: 1600,
+      breadth: 1500,
+      height: 1000,
+      unit: "mm",
+    },
     status: "Draft",
     updatedAt: "18 Nov 2026",
   },
   {
     id: 5,
-    productNumber: "BED-003",
-    name: "Single Wooden Bed",
+    productNumber: "BED-005",
+    name: "Single PPP Bed",
     category: "Beds",
+    quantity: 23,
+    dimensions: {
+      length: 1600,
+      breadth: 1500,
+      height: 1000,
+      unit: "mm",
+    },
     status: "Draft",
-    updatedAt: "18 Nov 2026",
+    updatedAt: "18 OCT 2026",
   },
   {
     id: 6,
-    productNumber: "BED-003",
-    name: "Single Wooden Bed",
+    productNumber: "BED-005",
+    name: "Single PPP Bed",
     category: "Beds",
+    quantity: 23,
+    dimensions: {
+      length: 1600,
+      breadth: 1500,
+      height: 1000,
+      unit: "mm",
+    },
     status: "Draft",
-    updatedAt: "18 Nov 2026",
+    updatedAt: "18 OCT 2026",
   },
-  {
+   {
     id: 7,
-    productNumber: "BED-003",
-    name: "Single Wooden Bed",
+    productNumber: "BED-005",
+    name: "Single PPP Bed",
     category: "Beds",
+    quantity: 23,
+    dimensions: {
+      length: 1600,
+      breadth: 1500,
+      height: 1000,
+      unit: "mm",
+    },
     status: "Draft",
-    updatedAt: "18 Nov 2026",
+    updatedAt: "18 OCT 2026",
   },
 ];
 
@@ -68,7 +117,28 @@ function ProductManagementPage() {
   const [isCreatingProduct, setIsCreatingProduct] = useState(false);
   const [selectedProductIds, setSelectedProductIds] = useState<number[]>([]);
   const [products, setProducts] = useState<Product[]>(sampleProducts);
-  const [editMode, setEditMode] = useState<"single"|"bulk"|null>(null);
+  const [editMode, setEditMode] = useState<"single" | "bulk" | null>(null);
+  const selectedProduct = products.find(
+    (product) => product.id === selectedProductIds[0],
+  );
+
+  function handleUpdateProduct(productData: CreateProductData) {
+    if (!selectedProduct) return;
+
+    setProducts((previous) =>
+      previous.map((product) =>
+        product.id === selectedProduct.id
+          ? {
+              ...product,
+              ...productData,
+              updatedAt: "Today",
+            }
+          : product,
+      ),
+    );
+
+    setEditMode(null);
+  }
 
   function updateSelection(newSelection: number[]) {
     const selectionChanged =
@@ -127,6 +197,7 @@ function ProductManagementPage() {
         onCreateClick={() => {
           setIsCreatingProduct(true);
           setEditMode(null);
+          setSelectedProductIds([]);
         }}
         onEditClick={handleEditClick}
         selectedCount={selectedProductIds.length}
@@ -156,12 +227,21 @@ function ProductManagementPage() {
         <section className="product-editor-panel">
           {isCreatingProduct ? (
             <ProductForm
+              key="create"
               mode="create"
-              onCancel={() => setIsCreatingProduct(false)}
+              onCancel={() => {
+                setIsCreatingProduct(false);
+              }}
               onSave={handleSaveProduct}
             />
-          ) : editMode === "single" ? (
-            <div>Single Product Edit — Coming next</div>
+          ) : editMode === "single" && selectedProduct ? (
+            <ProductForm
+              key={`edit-${selectedProduct.id}`}
+              mode="edit"
+              selectedProduct={selectedProduct}
+              onCancel={() => setEditMode(null)}
+              onSave={handleUpdateProduct}
+            />
           ) : editMode === "bulk" ? (
             <div>Bulk Product Edit — Coming next</div>
           ) : (
