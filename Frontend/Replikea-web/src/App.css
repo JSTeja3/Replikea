@@ -1222,7 +1222,6 @@
 /* Header */
 .product-form-header {
     padding-bottom: 10px;
-    border-bottom: 1px solid var(--color-border);
 }
 
 
@@ -1247,8 +1246,9 @@
     align-items: center;
     justify-content: space-between;
     padding: 8px 20px;
-    background: var(--color-primary-light);
-    border-bottom: 1px solid var(--color-border);
+    background-color: #f1f3f8;
+    border: 1px solid #e3e8f2;
+    border-radius: var(--radius-input);
 }
 
 .readonly-field {
@@ -1337,18 +1337,19 @@
     box-sizing: border-box;
     height: 35px;
     padding: 0 16px 0 16px;
-    border: 1px solid var(--color-border);
     border-radius: var(--radius-input);
-    background-color: var(--color-input);
     color: var(--color-text-primary);
     font-family: inherit;
     font-size: 13px;
     outline: none;
+    background-color: #ffffff;
+    border: 1px solid #c7d2fe;
+    cursor: text;
 }
 
 
 .form-field select {
-    background-color: var(--color-primary-light);
+    background-color:  #ffffff;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23555866' stroke-width='2' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
     background-position: right 16px center;
@@ -1361,8 +1362,9 @@
 
 .form-field input:focus,
 .form-field select:focus {
+    outline: none;
     border-color: var(--color-primary);
-    box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.12);
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
 }
 
 .form-field input::placeholder {
@@ -1457,4 +1459,15 @@
     font-size: 13px;
     line-height: 1.7;
     color: var(--color-text-secondary);
+}
+
+/* BULK EDIT FORM */
+
+/* Read-only fields in bulk edit */
+.bulk-readonly-field input:disabled {
+  background-color: #f1f3f8;
+  border: 1px solid #e3e8f2;
+  color: var(--color-text-muted);
+  opacity: 1;
+  cursor: not-allowed;
 }

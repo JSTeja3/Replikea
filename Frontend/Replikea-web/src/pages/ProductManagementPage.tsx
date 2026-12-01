@@ -2,6 +2,8 @@ import { useState } from "react";
 import ProductToolbar from "../components/product-workspace/ProductToolbar";
 import RecordList from "../components/product-workspace/RecordList";
 import ProductForm, {type CreateProductData} from "../components/product-workspace/ProductForm";
+import BulkProductForm from "../components/product-workspace/BulkProductForm";
+import type { BulkUpdateProductData } from "../types/Product";
 import type { Product } from "../types/Product";
 import { PackageOpen } from "lucide-react";
 
@@ -121,6 +123,22 @@ function ProductManagementPage() {
   const selectedProduct = products.find(
     (product) => product.id === selectedProductIds[0],
   );
+
+  function handleBulkUpdate(updateData: BulkUpdateProductData) {
+    setProducts((previousProducts) =>
+      previousProducts.map((product) =>
+        selectedProductIds.includes(product.id)
+          ? {
+              ...product,
+              ...updateData,
+              updatedAt: "Today",
+            }
+          : product,
+      ),
+    );
+
+    setEditMode(null);
+  }
 
   function handleUpdateProduct(productData: CreateProductData) {
     if (!selectedProduct) return;
@@ -243,7 +261,13 @@ function ProductManagementPage() {
               onSave={handleUpdateProduct}
             />
           ) : editMode === "bulk" ? (
-            <div>Bulk Product Edit — Coming next</div>
+            <BulkProductForm
+              selectedProducts={products.filter((product) =>
+                selectedProductIds.includes(product.id),
+              )}
+              onCancel={() => setEditMode(null)}
+              onSave={handleBulkUpdate}
+            />
           ) : (
             <div className="editor-empty-state">
               <PackageOpen className="editor-empty-icon" />

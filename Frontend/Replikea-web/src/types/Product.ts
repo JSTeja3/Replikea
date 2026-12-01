@@ -13,3 +13,8 @@ export interface Product{
     status: "Active" | "Draft" | "Inactive";
     updatedAt: string;
 }
+
+export interface BulkUpdateProductData {
+  category?: string;
+  quantity?: number;
+}
