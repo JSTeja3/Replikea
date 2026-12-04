@@ -20,7 +20,7 @@ const sampleProducts: Product[] = [
       height: 1200,
       unit: "mm",
     },
-    status: "Active",
+    status: "Created",
     updatedAt: "Today",
   },
   {
@@ -123,6 +123,7 @@ function ProductManagementPage() {
   const selectedProduct = products.find(
     (product) => product.id === selectedProductIds[0],
   );
+
 
   function handleBulkUpdate(updateData: BulkUpdateProductData) {
     setProducts((previousProducts) =>

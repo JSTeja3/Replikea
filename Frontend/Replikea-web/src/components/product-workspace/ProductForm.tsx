@@ -13,6 +13,7 @@ export interface CreateProductData {
     height: number;
     unit: "mm";
   };
+  status?: Product["status"];
 }
 interface ProductFormProps {
   mode: ProductFormMode;
@@ -21,7 +22,12 @@ interface ProductFormProps {
   onSave: (product: CreateProductData) => void;
 }
 
-function ProductForm({ mode, selectedProduct, onCancel, onSave }: ProductFormProps) {
+function ProductForm({
+  mode,
+  selectedProduct,
+  onCancel,
+  onSave
+}: ProductFormProps) {
   const [name, setName] = useState(selectedProduct?.name ?? "");
   const [category, setCategory] = useState(selectedProduct?.category ?? "");
 
@@ -41,10 +47,13 @@ function ProductForm({ mode, selectedProduct, onCancel, onSave }: ProductFormPro
     selectedProduct ? String(selectedProduct.dimensions.height) : "",
   );
 
+  const [status, setStatus] = useState<Product["status"]>(
+    selectedProduct?.status ?? "Draft",
+  );
+
   const [errors, setErrors] = useState<Record<string, string>>({});
 
-
-
+  const isInactive = mode === "edit" && status === "Inactive";
 
   function validateForm(): boolean {
     const newErrors: Record<string, string> = {};
@@ -92,15 +101,16 @@ function ProductForm({ mode, selectedProduct, onCancel, onSave }: ProductFormPro
     }
 
     const productData: CreateProductData = {
-        name: name.trim(),
-        category,
-        quantity: Number(quantity),
-        dimensions: {
-            length: Number(length),
-            breadth: Number(breadth),
-            height: Number(height),
-            unit: "mm"
-        }
+      name: name.trim(),
+      category,
+      quantity: Number(quantity),
+      dimensions: {
+        length: Number(length),
+        breadth: Number(breadth),
+        height: Number(height),
+        unit: "mm",
+      },
+      ...(mode === "edit" && { status }),
     };
 
     onSave(productData);
@@ -116,13 +126,28 @@ function ProductForm({ mode, selectedProduct, onCancel, onSave }: ProductFormPro
     >
       <div className="product-form-header">
         <div>
-          <h2>{mode === "create" ? "Create New Product" : "Edit Product(s)"}</h2>
+          <h2>
+            {mode === "create" ? "Create New Product" : "Edit Product(s)"}
+          </h2>
           <p>
             {mode === "create"
               ? "Enter the details to create a new product."
               : "Update the product information."}
           </p>
         </div>
+        {mode === "edit" && selectedProduct && (
+          <button
+            type="button"
+            className={
+              status === "Inactive" ? "activate-button" : "deactivate-button"
+            }
+            onClick={() =>
+              setStatus(status === "Inactive" ? "Draft" : "Inactive")
+            }
+          >
+            {status === "Inactive" ? "Activate" : "Deactivate"}
+          </button>
+        )}
       </div>
       {mode === "edit" && selectedProduct && (
         <div className="product-readonly-info">
@@ -138,7 +163,7 @@ function ProductForm({ mode, selectedProduct, onCancel, onSave }: ProductFormPro
             <span
               className={`product-status ${selectedProduct.status.toLowerCase()}`}
             >
-              {selectedProduct.status}
+              {status}
             </span>
           </div>
         </div>
@@ -166,6 +191,7 @@ function ProductForm({ mode, selectedProduct, onCancel, onSave }: ProductFormPro
                 }}
                 placeholder="Enter product name"
                 aria-invalid={Boolean(errors.name)}
+                disabled={isInactive}
               />
               {errors.name && (
                 <span className="field-error">{errors.name}</span>
@@ -187,6 +213,7 @@ function ProductForm({ mode, selectedProduct, onCancel, onSave }: ProductFormPro
                   }));
                 }}
                 aria-invalid={Boolean(errors.category)}
+                disabled={isInactive}
               >
                 <option value="">Select category</option>
                 <option value="Beds">Beds</option>
@@ -222,6 +249,7 @@ function ProductForm({ mode, selectedProduct, onCancel, onSave }: ProductFormPro
                 }}
                 placeholder="Enter quantity"
                 aria-invalid={Boolean(errors.quantity)}
+                disabled={isInactive}
               />
               {errors.quantity && (
                 <span className="field-error">{errors.quantity}</span>
@@ -268,6 +296,7 @@ function ProductForm({ mode, selectedProduct, onCancel, onSave }: ProductFormPro
                   }}
                   placeholder="Enter mm"
                   aria-invalid={Boolean(errors[dimension.id])}
+                  disabled={isInactive}
                 />
                 {errors[dimension.id] && (
                   <span className="field-error">{errors[dimension.id]}</span>

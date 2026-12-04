@@ -10,7 +10,7 @@ export interface Product{
         height: number;
         unit: "mm";
     }
-    status: "Active" | "Draft" | "Inactive";
+    status: "Draft" | "Created" | "Approved" | "Implemented" | "Inactive";
     updatedAt: string;
 }
 
